@@ -1,0 +1,26 @@
+{
+ "name": "veranito-wrapped",
+ "private": true,
+ "type": "module",
+ "version": "1.0.0",
+ "scripts": {
+  "analyze": "python scripts/analyze.py && python scripts/publish_data.py",
+  "dev": "vite --host 127.0.0.1",
+  "build": "tsc --noEmit && vite build",
+  "preview": "vite preview --host 127.0.0.1",
+  "test": "python scripts/check.py",
+  "start": "node infra/server.mjs",
+  "test:ci": "node scripts/ci.mjs"
+ },
+ "dependencies": {
+  "@fontsource-variable/dm-sans": "^6.0.1",
+  "@fontsource/lilita-one": "^6.0.0",
+  "@fontsource/oleo-script": "^6.0.0",
+  "gsap": "^3.15.1",
+  "lucide": "^1.96.0"
+ },
+ "devDependencies": {
+  "typescript": "^5.9.3",
+  "vite": "^7.3.8"
+ }
+}

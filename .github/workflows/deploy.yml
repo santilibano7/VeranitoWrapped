@@ -1,0 +1,65 @@
+name: Veranito · Cloud Run
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: veranito-production
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 22
+      - run: npm ci && npm run build
+      - run: npm run test:ci
+      - name: Comprobar contenedor sin información del grupo
+        run: docker build -t veranito:check .
+      - name: Estado del despliegue
+        if: vars.GCP_PROJECT_ID == '' || vars.GCP_PROJECT_NUMBER == '' || vars.GCP_DATA_VERSION == ''
+        run: echo "::notice::Falta la configuración de GCP. Ver infra/GCP.md antes de activar el deploy."
+
+  deploy:
+    needs: check
+    if: >-
+      github.repository == 'santilibano7/VeranitoWrapped' &&
+      github.ref == 'refs/heads/main' &&
+      vars.GCP_PROJECT_ID != '' && vars.GCP_PROJECT_NUMBER != '' && vars.GCP_DATA_VERSION != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      PROJECT: ${{ vars.GCP_PROJECT_ID }}
+      DATA_VERSION: ${{ vars.GCP_DATA_VERSION }}
+      REGION: us-central1
+      SERVICE: veranito-wrapped-2026
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 22
+      - run: npm ci && npm run build && docker build -t veranito:release .
+      - uses: google-github-actions/auth@9f7340860df7cdfaba9f643d21e26ff0024a5e77 # v3
+        with:
+          project_id: ${{ vars.GCP_PROJECT_ID }}
+          workload_identity_provider: projects/${{ vars.GCP_PROJECT_NUMBER }}/locations/global/workloadIdentityPools/veranito/providers/github
+          service_account: veranito-ci@${{ vars.GCP_PROJECT_ID }}.iam.gserviceaccount.com
+      - uses: google-github-actions/setup-gcloud@aa5489c8933f4cc7a4f7d45035b3b1440c9c10db # v3
+      - name: Publicar revisión privada
+        run: bash infra/deploy.sh
