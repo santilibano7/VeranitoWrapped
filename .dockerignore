@@ -1,0 +1,14 @@
+**
+!Dockerfile
+!infra/
+infra/**
+!infra/server.mjs
+!dist/
+dist/**
+!dist/index.html
+!dist/assets/
+dist/assets/**
+!dist/assets/*.js
+!dist/assets/*.css
+!dist/assets/*.woff2
+!dist/assets/*.svg
