@@ -152,6 +152,9 @@ for p in people:
         q.pop("line")
 for q in public["final"]:
     q.pop("line")
+timeline_file = f"timeline_{year}.json"
+if (OUT / timeline_file).exists():
+    public["timeline"] = load(timeline_file)
 body = json.dumps(public, ensure_ascii=False, separators=(",", ":")).encode("utf8")
 if getattr(art, "FILTER", None) and re.search(art.FILTER, body.decode(), re.I):
     raise ValueError("La selección contiene una expresión excluida")

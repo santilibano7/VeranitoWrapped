@@ -33,6 +33,7 @@ import {
 } from 'lucide';
 import { mascot, world } from './art';
 import { makeCard, toggleMusic } from './media';
+import { timeline } from './timeline';
 import { loadWrapped, type Wrapped } from './data';
 
 function mount(d: Wrapped) {
@@ -453,6 +454,7 @@ function mount(d: Wrapped) {
       (info
         ? `<h3>Veranito ${d.year}</h3><p>Del 1 de enero al ${cut} a las ${d.cutoff.slice(11)}, según la hora del chat.</p><p>Contamos mensajes y adjuntos de ${d.people.length} personas. Excluimos avisos, bot, vacíos y borrados. Las citas son textuales y los premios son en chiste.</p><p>Deslizá o usá las flechas. Las historias avanzan a tu ritmo. Solo compartí capturas con el grupo.</p>`
         : `<h3>${person()?.name || 'Veranito'}</h3>${btn('restart', 'Reiniciar', RotateCcw)}${btn('choose', 'Cambiar integrante', Users)}${btn('home', 'Volver a la portada', House)}${btn('info', 'Sobre los datos', Info, 'link')}`);
+    if (d.timeline?.length) dialog.insertAdjacentHTML('beforeend', btn('timeline', 'Línea de tiempo', Sparkles));
     dialog.showModal();
   }
   async function send(download: boolean) {
@@ -480,6 +482,13 @@ function mount(d: Wrapped) {
   function go(action: string) {
     if (dialog.open) dialog.close();
     switch (action) {
+      case 'timeline':
+        if (!d.timeline?.length) return;
+        dialog.innerHTML = round('close', 'Cerrar', X);
+        dialog.append(timeline(d.timeline));
+        dialog.showModal();
+        dialog.scrollTop = 0;
+        return;
       case 'info':
       case 'menu':
         showDialog(action === 'info');
@@ -578,7 +587,16 @@ function mount(d: Wrapped) {
   motion.addEventListener('change', () => render());
   render();
 }
-loadWrapped()
+if (import.meta.env.DEV && location.search === '?timeline') {
+  const root = document.querySelector('main')!;
+  fetch('/timeline.json', { cache: 'no-store' })
+    .then(response => {
+      if (!response.ok) throw Error();
+      return response.json();
+    })
+    .then(events => root.append(timeline(events)))
+    .catch(() => { root.textContent = 'No se pudo abrir la línea de tiempo.'; });
+} else loadWrapped()
   .then(mount)
   .catch(() => {
     const root = document.querySelector('main')!;

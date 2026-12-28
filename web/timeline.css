@@ -1,0 +1,33 @@
+dialog:has(.timeline) { width: min(94%, 650px); max-height: 90dvh; }
+.timeline { text-align: left; overflow-wrap: anywhere; font-size: 16px; }
+.timeline .filters { display: flex; gap: 10px; flex-wrap: wrap; margin: 20px 0; }
+.timeline select { flex: 1 1 145px; font-size: 17px; min-height: 44px; }
+.timeline .highlights button {
+  background: var(--sky);
+  border: 2px solid;
+  border-radius: 18px;
+  padding: 10px;
+}
+.timeline .highlights button:last-child { background: var(--sun); }
+.timeline .axis { border-left: 3px solid; padding-left: 18px; }
+.timeline h4 { font: 24px var(--display); margin: 24px 0 6px; }
+.timeline details { position: relative; scroll-margin-top: 16px; }
+.timeline details::before {
+  content: '';
+  position: absolute;
+  left: -27px;
+  top: 15px;
+  width: 11px;
+  height: 11px;
+  background: var(--red);
+  border: 2px solid;
+  border-radius: 50%;
+}
+.timeline summary { display: flex; gap: 9px; padding: 12px 0; cursor: pointer; }
+.timeline summary::after { content: '+'; margin-left: auto; }
+.timeline details[open] summary::after { content: '−'; }
+.timeline strong { flex: 0 0 44px; font-variant-numeric: tabular-nums; }
+.timeline p { white-space: pre-line; margin: 8px 0; }
+.timeline blockquote { background: var(--sun); border-radius: 12px; padding: 12px; }
+.timeline cite { display: block; margin: 6px 0 16px; font-size: 14px; }
+main > .timeline { background: var(--paper); width: min(100%, 650px); margin: 0 auto; padding: 28px; }

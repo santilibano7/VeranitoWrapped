@@ -26,6 +26,7 @@ interface Person {
 }
 
 export interface Wrapped {
+  timeline?: import('./timeline').Milestone[];
   year: number;
   cutoff: string;
   total: number;

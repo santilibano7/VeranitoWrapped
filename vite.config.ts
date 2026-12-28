@@ -4,11 +4,12 @@ import { fileURLToPath } from 'node:url';
 const local = (path: string) => fileURLToPath(new URL(path, import.meta.url));
 function dataRoute(server: ViteDevServer | PreviewServer) {
   server.middlewares.use(async (req, res, next) => {
-    if (req.url !== '/wrapped.json') return next();
+    const preview = req.url === '/timeline.json';
+    if (!preview && req.url !== '/wrapped.json') return next();
     res.setHeader('Cache-Control', 'private, no-store');
     res.setHeader('Content-Type', 'application/json; charset=utf-8');
     try {
-      res.end(await readFile(local('private/wrapped.json')));
+      res.end(await readFile(local(preview ? 'private/timeline_2026.json' : 'private/wrapped.json')));
     } catch {
       res.statusCode = 404;
       res.end('{}');
